@@ -49,7 +49,7 @@ apt-get update
 apt-get install -y git curl unzip ca-certificates
 ```
 
-Una vez publicado el repositorio, clona la copia pública y entra en ella. Si usas el paquete ZIP, extrae su contenido y abre la terminal en la carpeta del README en lugar de ejecutar estas dos líneas. El ZIP permite ejecutar IaC, pero carece del historial Git.
+Clona la copia pública y entra en ella. Si usas el paquete ZIP, extrae su contenido y abre la terminal en la carpeta del README en lugar de ejecutar estas dos líneas. El ZIP permite ejecutar IaC, pero carece del historial Git.
 
 ```bash
 git clone https://github.com/montanovalentina-cyber/terraform-opentofu-workshop.git
@@ -73,7 +73,7 @@ docker ps -a
 ss -ltn
 ```
 
-Si tienes permiso sobre el motor y están libres los nombres del taller y los puertos 18080 y 18081, selecciona Docker. La URL de loopback se consulta **desde la terminal Linux**. No hace falta exponer un puerto público ni abrir una vista previa.
+Si tienes permiso sobre el motor y están libres los nombres del taller y los puertos 18080 y 18081, selecciona Docker. La URL de loopback se consulta **desde la terminal Linux**. El menú **Traffic / Ports** de Killercoda requiere que el servicio escuche fuera de localhost. Conserva el enlace a 127.0.0.1 y verifica con curl dentro de Ubuntu. No compartas enlaces de acceso al escenario.
 
 ```bash
 RUTA=lab
@@ -377,7 +377,7 @@ bash scripts/validate-terraform.sh
 bash scripts/validate-opentofu.sh
 ```
 
-Tras publicar, abre **Actions → Validación de IaC**, selecciona el commit que muestra `git log` y abre las cuatro combinaciones. Comprueba el resultado de cada paso y copia el enlace del run. Un flujo ausente, omitido o pendiente no acredita éxito. Un resultado verde tampoco garantiza un puerto libre. Desplegar automáticamente desde propuestas de cambios daría a código sin revisar capacidad de modificar recursos.
+Puedes comparar con la [ejecución verificada](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365) del commit `7df2ad8`. Para comprobar tu versión, abre **Actions → Validación de IaC**, selecciona el commit que muestra `git log` y abre las cuatro combinaciones. Comprueba el resultado de cada paso y copia el enlace del run. Un flujo ausente, omitido o pendiente no acredita éxito. Un resultado verde tampoco garantiza un puerto libre. Desplegar automáticamente desde propuestas de cambios daría a código sin revisar capacidad de modificar recursos.
 
 ## 9. Seguridad y diagnóstico
 

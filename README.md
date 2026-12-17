@@ -22,9 +22,9 @@ Estos comandos preparan y validan. Para crear y destruir el recurso sigue las se
 | Ruta en terraform/ y opentofu/ | Verificación técnica |
 |---|---|
 | `local/` genera HTML con hashicorp/local 2.9.1 | Ciclo completo en Ubuntu 24.04.5 LTS ARM64 |
-| `lab/` ejecuta Nginx con kreuzwerker/docker 4.7.0 | Validación en Ubuntu. Ciclo completo desde macOS ARM64 con motor Docker Linux 29.10.1 |
+| `lab/` ejecuta Nginx con kreuzwerker/docker 4.7.0 | Ciclo completo en Killercoda con Ubuntu x86_64 y Docker 29.1.3. Prueba adicional desde macOS ARM64 |
 
-Se probaron Terraform 1.17.3 y OpenTofu 1.13.11. Para ejecutar Nginx se requiere un motor accesible y puertos libres. Consulta el [registro](docs/EXECUTION-LOG.md) para distinguir las pruebas locales de las externas.
+Las cuatro combinaciones pasaron en GitHub Actions. Consulta la [ejecución verificada](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365). Se probaron Terraform 1.17.3 y OpenTofu 1.13.11. Para ejecutar Nginx se requiere un motor accesible y puertos libres. Consulta el [registro](docs/EXECUTION-LOG.md) para distinguir las pruebas locales de las externas.
 
 ## Mapa del repositorio
 

@@ -1,6 +1,6 @@
 # Guion de ensayo · 67 minutos
 
-Usa tus propias palabras. Antes de grabar, prueba micrófono, tamaño de fuente y captura de terminal. Cierra notificaciones y completa los accesos fuera de cámara. Ten abiertos la [guía](workshop-guide.md), el código y, cuando exista, el run real. Empieza la sesión temporal al llegar al minuto 7 y reserva el tramo final para trabajar fuera de ella. Si el contador es insuficiente, prepara una segunda sesión para OpenTofu o usa Ubuntu local.
+Usa tus propias palabras. Antes de grabar, prueba micrófono, tamaño de fuente y captura de terminal. Cierra notificaciones y completa los accesos fuera de cámara. Ten abiertos la [guía](workshop-guide.md), el código y la [ejecución verificada](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365). Empieza la sesión temporal al llegar al minuto 7 y reserva el tramo final para trabajar fuera de ella. Si el contador es insuficiente, prepara una segunda sesión para OpenTofu o usa Ubuntu local.
 
 Cada fila propone una pregunta que debes poder responder con lo que aparece en pantalla. La [hoja de comandos](commands.md) separa las rutas. Revisa cada plan antes de confirmar.
 
