@@ -1,57 +1,59 @@
-# Registro técnico · 16 de diciembre de 2026 (Colombia)
+# Resultados de la práctica
 
-## Entorno y alcance
+16 de diciembre de 2026 · [Configuración probada en Killercoda](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/tree/7df2ad8)
 
-- [x] Espacio inicial sin commits. Git 2.54.0. Repositorio independiente con identidad genérica del taller.
-- [x] Nombre público acordado, `montanovalentina-cyber/terraform-opentofu-workshop`. Perfil público localizado. La sesión inicial correspondía a otra cuenta.
-- [x] Escenario Ubuntu 24.04 localizado en Killercoda. Acceso comprobado en sesión privada. La interfaz mostró 60 minutos disponibles.
-- [x] En Killercoda, `grep PRETTY_NAME /etc/os-release` mostró Ubuntu 24.04.5 LTS y `uname -m` devolvió `x86_64`. Con `docker version --format 'cliente {{.Client.Version}} servidor {{.Server.Version}}'` se obtuvo `cliente 29.1.3 servidor 29.1.3`. La consulta `docker info --format '{{.OSType}} {{.ServerVersion}}'` devolvió `linux 29.1.3`. curl 8.5.0, git y unzip disponibles. `ss -ltn` sin escuchas en 18080 y 18081. Se eligió Docker para la sesión.
-- [x] Clon público del commit `7df2ad8` en una nueva sesión de Killercoda. Ambas sumas SHA-256 de Linux AMD64 coincidieron. Los dos scripts de validación dieron cuatro resultados correctos.
-- [x] Ubuntu 24.04.5 LTS aarch64 aislado, sin acceso al motor. `scripts/check-prerequisites.sh` detectó Git 2.43.0, curl 8.5.0 y recomendó local. ZIP de ambas CLI verificados con SHA-256.
-- [x] Docker Desktop local con motor Linux. `docker version --format '{{.Server.Version}}'` devolvió `29.10.1` y `docker info --format '{{.OSType}}'` devolvió `linux`.
+## Dos servidores en la misma máquina
 
-## Resultados observados
+En una sesión nueva de Ubuntu 24.04.5 LTS, `uname -m` devolvió `x86_64`. Tanto el cliente como el servidor de Docker estaban en la versión 29.1.3. Los puertos 18080 y 18081 estaban libres.
 
-Terraform 1.17.3 y OpenTofu 1.13.11 se probaron por separado. Se ejecutaron `fmt -check -recursive`, `init`, `validate`, `plan`, `apply`, `output`, `state list`, `show`, otro `plan` y `destroy`. En pruebas automatizadas se confirmó programáticamente tras revisar el alcance. En la guía la decisión se toma en pantalla.
+El instalador comprobó los dos ZIP con SHA-256. Después de `init` y `validate`, los dos planes propusieron crear una imagen y un contenedor. En la guía se destruye primero uno y después se crea el otro. En esta prueba quedaron activos al mismo tiempo para comparar las respuestas.
 
-| Prueba | Terraform | OpenTofu |
+| Dato | Terraform 1.17.3 | OpenTofu 1.13.11 |
 |---|---|---|
-| Ubuntu, HTML inicial | 1 alta, título Mi primer recurso | 1 alta, mismo título |
-| Segundo plan sin editar | Sin cambios | Sin cambios |
-| Cambiar título con el ejemplo | 1 alta y 1 baja, Segunda versión | 1 alta y 1 baja, Segunda versión |
-| Limpieza del HTML | 1 baja, archivo ausente y estado vacío | 1 baja, archivo ausente y estado vacío |
-| Docker desde macOS | 2 altas, `iac-terraform-web` en 18080 | 2 altas, `iac-opentofu-web` en 18081 |
-| `curl -fsS "$url"` y segundo plan | `<title>Welcome to nginx!</title>` y sin cambios | `<title>Welcome to nginx!</title>` y sin cambios |
-| Limpieza de Docker | 2 bajas, estado vacío, contenedor ausente, curl 7 | 2 bajas, estado vacío, contenedor ausente, curl 7 |
+| Contenedor | `iac-terraform-web` | `iac-opentofu-web` |
+| ID abreviado | `f80782321a89` | `7028db1d84d0` |
+| Puerto en Ubuntu | 18080 | 18081 |
+| Puerto en el contenedor | 80 | 80 |
 
-La imagen `nginx:1.30-alpine` permanece en caché. Tras mover el bloqueo de Linux al Mac, Terraform detectó una discrepancia de checksum con el plugin en caché. Se reinicializó la carpeta y se ejecutó `providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64` con cada CLI en sus dos carpetas. Se repitió el ciclo Docker completo con éxito. La ejecución en AMD64 se comprobó después en Killercoda.
-
-- [x] Segunda copia limpia en Ubuntu. Se probaron los bloques de instalación y ciclo local de la guía con confirmaciones por entrada estándar. El primer ensayo del validador omitió volver a la raíz. Al ejecutarlo desde la raíz, como indica la guía, las cuatro configuraciones pasaron.
-- [x] Pruebas negativas con `plan -var=directory=../otra` en local y `plan -var=host_port=70000` en lab. Ambas CLI rechazaron ambas entradas.
-- [x] `actionlint` 1.7.12 sin diagnósticos y ambos scripts de validación ejecutados en Linux. El workflow solo lee contenido.
-- [x] Ensayo desde un clon local del commit `bfdf3ae` en Ubuntu ARM64. Ambos ciclos de archivos y los cuatro validadores pasaron. El árbol quedó limpio.
-- [x] Guía, comandos, guion, referencias, evaluación y defensa preparados.
-- [x] Cuenta y repositorio público verificados. El actor de la [ejecución verificada](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365) fue `montanovalentina-cyber`. Los cuatro trabajos finalizaron con éxito.
-- [ ] Ensayo personal, grabación y entrega académica.
-
-## Ensayo en Killercoda desde GitHub
-
-Se ejecutaron los comandos Docker de las secciones 5 y 6 de la guía. Para comparar los puertos se dejaron los dos servicios activos a la vez hasta terminar las comprobaciones. Cada CLI administró su propio estado. La guía los presenta de manera consecutiva para facilitar la grabación.
-
-| Observación | Terraform 1.17.3 | OpenTofu 1.13.11 |
-|---|---|---|
-| Plan revisado y aplicación | 2 altas, 0 cambios, 0 bajas | 2 altas, 0 cambios, 0 bajas |
-| Nombre e ID abreviado de Docker | `iac-terraform-web` · `f80782321a89` | `iac-opentofu-web` · `7028db1d84d0` |
-| Respuesta de Nginx | 18080 · HTTP 200 | 18081 · HTTP 200 |
-| Plan posterior | Sin cambios | Sin cambios |
-| Destrucción | 2 bajas, estado vacío, curl 7 | 2 bajas, estado vacío, curl 7 |
-
-Además de leer el título de Nginx, se comprobó el código HTTP desde la terminal con ambos servicios activos.
+Para ver el título y el código de respuesta de cada servidor se ejecutó este ciclo en Ubuntu.
 
 ```bash
 for p in 18080 18081; do
-  curl -fsS -w "Puerto $p HTTP %{http_code}\\n" "http://127.0.0.1:$p" | grep -E 'title|HTTP'
+  curl -fsS -w "Puerto $p HTTP %{http_code}\n" "http://127.0.0.1:$p" | grep -E 'title|HTTP'
 done
 ```
 
-El panel Traffic Port Accessor indicó que el servicio debe escuchar fuera de localhost para la vista externa. Se mantuvieron ambos puertos en loopback. Después de la limpieza, `docker ps -a --filter name=iac-` mostró solo las cabeceras y `git status -sb` mostró `## main...origin/main`.
+Salida de la terminal de Killercoda
+
+```text
+<title>Welcome to nginx!</title>
+Puerto 18080 HTTP 200
+<title>Welcome to nginx!</title>
+Puerto 18081 HTTP 200
+```
+
+En **Traffic / Ports**, Killercoda advierte que la vista externa requiere escuchar fuera de localhost. Como el taller usa `127.0.0.1`, la comprobación se hizo con curl dentro de la sesión.
+
+`state list` mostró `docker_image.web` y `docker_container.web` en cada carpeta. El siguiente `plan` indicó que no había cambios. Tras cada `destroy` quedaron cero recursos en el estado. `docker ps -a --filter name=iac-` solo mostró los encabezados y curl devolvió el error 7 en ambos puertos. En ese momento el error era el resultado esperado.
+
+## ¿Se puede cambiar el puerto sin recrear el contenedor?
+
+Prueba aparte en macOS ARM64 con Docker Desktop, motor Linux 29.10.1 y proveedor `kreuzwerker/docker` 4.7.0. En cada carpeta `lab` se copió `terraform.tfvars.example` a `terraform.tfvars` después de crear el servidor.
+
+| Herramienta | Puerto anterior → nuevo | ID anterior → nuevo |
+|---|---|---|
+| Terraform | 18080 → 18090 | `3dcfe4efdc40` → `c6c027d7fd25` |
+| OpenTofu | 18081 → 18091 | `07478e1b8b41` → `ac148c95da6b` |
+
+En ambos casos el resumen fue `Plan: 1 to add, 0 to change, 1 to destroy.` La dirección que llevaba la marca `-/+` era `docker_container.web`. El ID de la imagen, consultado con `docker inspect`, coincidió antes y después. La petición al puerto anterior falló y el nuevo devolvió HTTP 200. El siguiente plan salió sin cambios. Al terminar se destruyeron los recursos y se comprobó que los estados quedaron vacíos.
+
+## Sin Docker
+
+En Ubuntu 24.04.5 ARM64 se probaron las carpetas `local` desde un clon limpio. Al pasar de «Mi primer recurso» a «Segunda versión», `hashicorp/local` 2.9.1 reemplazó `generated/sitio/index.html`. La ruta se mantuvo y el ID cambió. Después de `destroy` no quedó el archivo. Los directorios vacíos se quitaron con `rmdir`.
+
+## Dos problemas que aparecieron
+
+- Al ejecutar los validadores desde una carpeta de laboratorio, Bash no encontró `scripts/`. La ruta parte de la raíz del repositorio. Volver con `cd "$RAIZ"` resolvió el problema.
+- Al pasar de Linux a macOS, Terraform rechazó la suma de verificación del proveedor en caché. Se repitió `init` y se revisaron las sumas con `providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64` usando la CLI de cada carpeta. Después se repitió el despliegue.
+
+También se probaron dos entradas inválidas. Las dos herramientas rechazaron `host_port=70000` y `directory=../otra` al planear. En [GitHub Actions](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365) pasaron las cuatro combinaciones de herramienta y carpeta. Estas comprobaciones de CI no levantan servidores.

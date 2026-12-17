@@ -1,37 +1,56 @@
-# Infrastructure as Code with Terraform and OpenTofu: A Practical Linux Lab
+# Taller de Terraform y OpenTofu en Linux
 
 Universidad del Valle · Sede Zarzal · Desarrollo de Software · Grupo DS2Z51
 
-## 1. El problema
+## 1. ¿Qué vamos a montar?
 
-Dos personas reciben la instrucción «levanta una página de prueba». Una publica el puerto 80 y otra el 8080. ¿Cómo saber qué debía quedar, qué existe y qué se puede retirar? En este taller usarás archivos revisables para responder las tres preguntas en Linux. Elige una sola ruta para comparar ambas herramientas en igualdad de condiciones.
+Un servidor Nginx que podamos consultar desde la terminal de Ubuntu. Primero lo vamos a crear con Terraform. Después vamos a repetir la práctica con OpenTofu en la misma máquina.
 
-**Objetivo general.** Gestionar el ciclo de vida de un recurso reproducible y verificarlo con una observación independiente.
+El objetivo es aprender a leer el plan antes de aceptar los cambios. Hay tres preguntas que sirven para comprobar si entendimos la práctica.
 
-**Objetivos específicos.** Leer una configuración HCL, anticipar un plan, relacionar cada recurso con su estado, verificar la limpieza e integrar una revisión automática en GitHub.
+1. Si queremos un solo servidor, ¿por qué el plan muestra dos recursos?
+2. Si repetimos el plan con Nginx funcionando, ¿se crea otro contenedor?
+3. Si cambiamos el puerto, ¿cómo sabemos si sigue siendo el mismo contenedor?
 
-**Resultados de aprendizaje.** Al terminar podrás justificar por qué se crean uno o dos recursos, demostrar qué ocurre al repetir el plan y distinguir una validación correcta de un servicio disponible.
+Para responderlas vamos a comparar lo que dicen los archivos, lo que guarda cada herramienta y lo que muestra Docker. Al final revisaremos qué parte de esas pruebas se puede hacer con GitHub Actions.
 
-## 2. Conceptos para leer el laboratorio
+## 2. Del archivo a la página web
 
-- **Infraestructura como código (IaC)** guarda la descripción de recursos en archivos que pueden revisarse, repetirse y compararse. En un enfoque imperativo indicarías cada orden para descargar, crear y arrancar. En el declarativo describes qué imagen y puerto deben existir. La herramienta calcula las operaciones.
-- **Terraform** es la herramienta de IaC de HashiCorp. **OpenTofu** es una bifurcación de código abierto bajo la Linux Foundation. Ambos leen HCL, un lenguaje de bloques y atributos, y comparten muchos proveedores. Mantienen versiones, registros y decisiones de desarrollo independientes.
-- Un **provider** es el complemento que traduce operaciones hacia Docker o el sistema de archivos. Un **resource** identifica un objeto administrado. En `docker_container.web` la primera parte es el tipo y la segunda es el nombre lógico.
-- Una **variable** aporta una entrada con tipo y valor predeterminado. Un **output** permite consultar una propiedad calculada después de aplicar.
-- El **state** relaciona direcciones lógicas con objetos reales. La configuración expresa la intención, el estado recuerda los vínculos y el proveedor consulta la realidad. Una modificación manual puede provocar una diferencia llamada *drift*.
-- **Git** conserva versiones locales. **GitHub** aloja el repositorio compartido. La integración continua (CI) usa **GitHub Actions** para ejecutar verificaciones repetibles con cada propuesta.
+Con Docker podríamos escribir una orden para descargar una imagen y otra para arrancar el contenedor. Esa es una forma **imperativa** de trabajar. En este taller usamos una configuración **declarativa**. Escribimos qué debe existir y dejamos que la herramienta calcule los pasos. Guardar esa descripción en archivos que se pueden revisar y volver a ejecutar es la idea de *infraestructura como código* (IaC).
+
+Este fragmento de [main.tf](../terraform/lab/main.tf) conecta dos recursos.
+
+```hcl
+resource "docker_container" "web" {
+  name  = var.container_name
+  image = docker_image.web.image_id
+
+  ports {
+    internal = 80
+    external = var.host_port
+    ip       = "127.0.0.1"
+  }
+}
+```
+
+Nginx escucha en el puerto 80 dentro del contenedor. Desde Ubuntu hacemos la petición a otro puerto, por ejemplo el 18080. Docker se encarga de llevarla al 80.
 
 ```text
-HCL + estado + lectura del proveedor → plan → revisión humana → apply
-                                            ↓
-                             verificar → nuevo plan → destroy
+curl en Ubuntu → 127.0.0.1:18080 → puerto 80 del contenedor → Nginx
 ```
+
+- `docker_container.web` es la dirección de un **recurso**. El nombre que vemos en `docker ps` sale de la **variable** `var.container_name`.
+- `docker_image.web.image_id` se lee de otro recurso. Así queda indicada la dependencia entre la imagen y el contenedor.
+- El **proveedor** de Docker es el complemento que consulta el motor y ejecuta los cambios. Un **output** devuelve un dato que nos interesa, por ejemplo la URL.
+- El **estado** guarda la relación entre la dirección del recurso y el ID que Docker le asignó. Dos contenedores pueden tener el mismo nombre en momentos distintos. Por eso vamos a mirar también el ID.
+
+Terraform es una herramienta de HashiCorp. OpenTofu nació como una bifurcación de Terraform y es un proyecto de código abierto bajo la Linux Foundation. Comparten la sintaxis HCL del ejemplo y muchos proveedores. Cada proyecto tiene sus propias versiones. En esta práctica cada uno trabaja con su propia carpeta y su propio estado.
 
 ## 3. Preparación en Linux
 
 Se necesita Bash, acceso HTTPS a GitHub y a los registros, y un entorno desechable. Abre [Ubuntu 24.04 en Killercoda](https://killercoda.com/playgrounds/scenario/ubuntu) y accede con tu cuenta fuera de cámara. También sirve Ubuntu local. Las sesiones temporales pueden caducar. Conserva los fuentes fuera de la sesión y revisa el tiempo disponible antes de comenzar.
 
-En el escenario probado se observaron Ubuntu 24.04.5 LTS x86_64, Docker 29.1.3 y un contador inicial de 60 minutos. Para una demostración de 67 minutos, presenta el contexto antes de iniciar el escenario y termina en GitHub después de limpiar los recursos.
+En el escenario probado se observaron Ubuntu 24.04.5 LTS x86_64, Docker 29.1.3 y un contador inicial de 60 minutos. Conviene clonar al empezar y guardar las observaciones antes de que se cierre la sesión.
 
 Identifica la distribución, arquitectura y usuario. Comprueba las utilidades necesarias.
 
@@ -49,7 +68,7 @@ apt-get update
 apt-get install -y git curl unzip ca-certificates
 ```
 
-Clona la copia pública y entra en ella. Si usas el paquete ZIP, extrae su contenido y abre la terminal en la carpeta del README en lugar de ejecutar estas dos líneas. El ZIP permite ejecutar IaC, pero carece del historial Git.
+Si ya clonaste el repositorio desde el README, sigue en el párrafo «Guarda la raíz». De lo contrario, descarga el proyecto y entra en su carpeta. Si usas el paquete ZIP, extrae su contenido y abre la terminal en la carpeta del README en lugar de ejecutar estas dos líneas. El ZIP permite ejecutar IaC, pero carece del historial Git.
 
 ```bash
 git clone https://github.com/montanovalentina-cyber/terraform-opentofu-workshop.git
@@ -73,7 +92,7 @@ docker ps -a
 ss -ltn
 ```
 
-Si tienes permiso sobre el motor y están libres los nombres del taller y los puertos 18080 y 18081, selecciona Docker. La URL de loopback se consulta **desde la terminal Linux**. El menú **Traffic / Ports** de Killercoda requiere que el servicio escuche fuera de localhost. Conserva el enlace a 127.0.0.1 y verifica con curl dentro de Ubuntu. No compartas enlaces de acceso al escenario.
+Si tienes acceso al motor y están libres los nombres `iac-terraform-web` e `iac-opentofu-web` y los puertos 18080 y 18081, selecciona Docker. La URL de loopback se consulta **desde la terminal Linux**. El menú **Traffic / Ports** de Killercoda requiere que el servicio escuche fuera de localhost. Conserva el enlace a 127.0.0.1 y verifica con curl dentro de Ubuntu. No compartas enlaces de acceso al escenario.
 
 ```bash
 RUTA=lab
@@ -127,7 +146,7 @@ Con `plan` compara lo declarado con lo observado. Lee primero las direcciones, d
 terraform plan
 ```
 
-**Resultado esperado en una copia limpia.** En `lab` busca dos altas, `docker_image.web` y `docker_container.web`, con `iac-terraform-web` y puerto 18080. En `local` busca una alta, `local_file.page`, con destino `./generated/sitio/index.html`. Un identificador calculado puede quedar desconocido hasta crear el recurso. Si ves una baja imprevista, detente y revisa la carpeta y el estado.
+**Resultado esperado en una copia limpia.** En `lab` se van a crear dos recursos, `docker_image.web` y `docker_container.web`, con `iac-terraform-web` y puerto 18080. En `local` solo se crea `local_file.page`, con destino `./generated/sitio/index.html`. Un identificador calculado puede quedar desconocido hasta crear el recurso. Si aparece un recurso que no esperabas eliminar, detente y revisa la carpeta y el estado.
 
 ### Aplicar y contrastar con el recurso real
 
@@ -177,13 +196,15 @@ cat terraform.tfvars
 terraform plan
 ```
 
-El proveedor sustituye el archivo para cambiar el texto. Si ves una alta y una baja sobre la misma dirección, confirma el nuevo plan de `apply` y compara el ID con el primero. `cat` debe mostrar «Segunda versión».
+El proveedor sustituye el archivo para cambiar el texto. Si el plan propone eliminar y volver a crear el mismo archivo, confirma el nuevo plan de `apply` y compara el ID con el primero. `cat` debe mostrar «Segunda versión».
 
 ```bash
 terraform apply
 terraform output
 cat "$archivo"
 ```
+
+**Opcional con Docker.** Si quieres probar el cambio de puerto, haz ahora el [ejercicio de la sección 10](#10-qué-pasa-si-cambia-el-puerto). Regresa aquí para limpiar.
 
 ### Destruir y comprobar
 
@@ -209,19 +230,18 @@ rmdir generated/sitio generated
 mv -n terraform.tfvars ensayo.tfvars
 ```
 
-## 6. OpenTofu paso a paso
+## 6. Repetir la práctica con OpenTofu
 
-Vuelve al directorio raíz guardado. El nuevo directorio tiene otro estado. Predice el resultado de la primera ejecución aunque ya hayas completado Terraform. Entra en la variante elegida y muestra la configuración. Verifica que `pwd` termina en `/opentofu/$RUTA` con el valor elegido.
+Antes de iniciar, compara las entradas de las dos carpetas. `diff` muestra las líneas que cambian. En Docker vas a encontrar el otro nombre y el puerto 18081. Para el ejemplo de archivos las variables son iguales y `diff` no imprime nada.
 
 ```bash
 cd "$RAIZ/opentofu/$RUTA"
 pwd
-cat versions.tf providers.tf variables.tf main.tf outputs.tf
+diff -u "$RAIZ/terraform/$RUTA/variables.tf" variables.tf
+cat versions.tf main.tf
 ```
 
-### Preparar y revisar
-
-`version` identifica la herramienta. `fmt` normaliza la sangría de los archivos y `-check` detecta diferencias sin reescribirlas. `init` prepara el directorio, lee el bloqueo y descarga el proveedor. `validate` contrasta sintaxis, referencias y tipos con el esquema. Aún no demuestra que el recurso funcione.
+El bloque de versiones todavía se llama `terraform`. Lo que cambia en la terminal es el ejecutable, `tofu`. Revisa la versión y el formato, instala el proveedor en esta carpeta y valida antes de pedir el plan.
 
 ```bash
 tofu version
@@ -229,31 +249,17 @@ tofu fmt -recursive
 tofu fmt -check -recursive
 tofu init
 tofu validate
-```
-
-Con `plan` compara lo declarado con lo observado. Lee primero las direcciones, después los atributos y al final el resumen.
-
-```bash
 tofu plan
 ```
 
-**Resultado esperado en una copia limpia.** En `lab` busca dos altas, `docker_image.web` y `docker_container.web`, con `iac-opentofu-web` y puerto 18081. En `local` busca una alta, `local_file.page`, con destino `./generated/sitio/index.html`. Un identificador calculado puede quedar desconocido hasta crear el recurso. Si ves una baja imprevista, detente y revisa la carpeta y el estado.
-
-### Aplicar y contrastar con el recurso real
-
-`apply` calcula otra vez el plan. Compáralo con el anterior y escribe `yes` solo si coincide. Si cambió algo, responde `no` e investiga.
+En `lab` deben aparecer la imagen y `iac-opentofu-web`. En `local` debe aparecer un archivo bajo `opentofu/local/generated`. Si el plan coincide, aplica, confirma con `yes` y consulta los resultados.
 
 ```bash
 tofu apply
-```
-
-`output` muestra los resultados declarados. Ejecuta después **solo el bloque de tu ruta**.
-
-```bash
 tofu output
 ```
 
-**Docker.** Guarda el nombre y la URL sin comillas mediante `-raw`. `docker ps` identifica el mapeo y `curl` solicita la página al puerto publicado. Espera ver el título de bienvenida de Nginx.
+**Con Docker**, busca el nombre en la lista de contenedores y pide la página. El título debe ser el mismo que con Terraform, aunque la URL sea distinta.
 
 ```bash
 nombre=$(tofu output -raw container_name)
@@ -262,16 +268,14 @@ docker ps --filter "name=^/$nombre$"
 curl -fsS "$url" | grep '<title>'
 ```
 
-**Local.** Guarda la ruta y lee el documento. Debe aparecer «Mi primer recurso». El archivo existe en disco y no hay servidor HTTP.
+**Con archivos**, lee el HTML y compara el título con el de la primera prueba.
 
 ```bash
 archivo=$(tofu output -raw path)
 cat "$archivo"
 ```
 
-### Inspeccionar y experimentar
-
-En ambas rutas, `state list` enumera las direcciones administradas. `show` permite comparar los atributos guardados con lo que acabas de observar. Repite `plan` sin editar nada. Si el recurso coincide, se esperan cero cambios. Esto ilustra la idempotencia.
+En ambas rutas, consulta las direcciones, revisa los atributos y vuelve a planear. El resultado esperado es `No changes`. Si aparecen cambios, mira qué atributo difiere antes de continuar.
 
 ```bash
 tofu state list
@@ -279,7 +283,7 @@ tofu show
 tofu plan
 ```
 
-**Solo en local**, comprueba que no exista un archivo personal de variables y copia el ejemplo sin sobrescribir. Se carga automáticamente por su nombre. Anticipa qué pasará con el ID.
+**Solo en local**, copia el ejemplo y revisa el reemplazo del archivo.
 
 ```bash
 cp -n terraform.tfvars.example terraform.tfvars
@@ -287,7 +291,7 @@ cat terraform.tfvars
 tofu plan
 ```
 
-El proveedor sustituye el archivo para cambiar el texto. Si ves una alta y una baja sobre la misma dirección, confirma el nuevo plan de `apply` y compara el ID con el primero. `cat` debe mostrar «Segunda versión».
+Si el único cambio es la sustitución prevista, acepta el plan de `apply`. Comprueba que cambió el ID y que el título es «Segunda versión».
 
 ```bash
 tofu apply
@@ -295,23 +299,23 @@ tofu output
 cat "$archivo"
 ```
 
-### Destruir y comprobar
+**Con Docker**, este es el momento de repetir el [cambio de puerto](#10-qué-pasa-si-cambia-el-puerto) si quieres comparar los resultados.
 
-En ambas rutas, `destroy` propone retirar los recursos del estado actual. Revisa el nombre o la ruta y confirma con `yes`. La lista posterior debe quedar vacía.
+Para cerrar cualquiera de las dos rutas revisa qué va a retirar OpenTofu. Confirma `destroy` con `yes` y comprueba que la lista de recursos quede vacía.
 
 ```bash
 tofu destroy
 tofu state list
 ```
 
-**Docker.** Busca también contenedores detenidos. Deben quedar solo los encabezados y la conexión debe fallar. Si hay respuesta, identifica el proceso antes de continuar. La imagen queda en caché por diseño.
+**Docker.** La lista debe quedar sin filas y curl debe fallar al conectar.
 
 ```bash
 docker ps -a --filter "name=^/$nombre$"
 curl --max-time 3 "$url"
 ```
 
-**Local.** Comprueba la ausencia del archivo. `rmdir` quita únicamente carpetas vacías. Renombra la copia de variables para repetir desde el valor inicial.
+**Local.** Verifica que desapareció el HTML, elimina las carpetas vacías y aparta la copia del ejemplo.
 
 ```bash
 test ! -e "$archivo" && echo "Archivo eliminado"
@@ -323,7 +327,7 @@ mv -n terraform.tfvars ensayo.tfvars
 
 Compara los dos planes. En Docker cambian el nombre y el puerto para evitar colisiones. En local la misma ruta relativa se resuelve en dos carpetas distintas. El mismo contenido puede generar el mismo identificador de archivo. Eso no implica compartir estado. Antes de migrar un proyecto real revisa versiones, proveedores y compatibilidad del estado.
 
-Regresa a la raíz. `status` distingue el árbol de trabajo (archivos actuales) del área de preparación (próxima instantánea). `log` muestra los commits y `remote` identifica el destino. En un clon público basta con esta inspección.
+Git conserva el historial de los archivos del proyecto. GitHub aloja la copia compartida. Regresa a la raíz. `status` distingue el árbol de trabajo (archivos actuales) del área de preparación (próxima instantánea). `log` muestra los commits y `remote` identifica el destino. En un clon público basta con esta inspección.
 
 ```bash
 cd "$RAIZ"
@@ -353,7 +357,7 @@ git push
 
 ## 8. Seguir la integración continua
 
-Lee el [workflow](../.github/workflows/iac-validation.yml) en orden.
+La integración continua (CI) permite repetir las mismas comprobaciones al subir un cambio. Lee el [workflow](../.github/workflows/iac-validation.yml) en orden.
 
 | Directiva | Efecto |
 |---|---|
@@ -385,10 +389,59 @@ El estado y los planes pueden contener valores confidenciales incluso si un outp
 
 Si falla un comando, detente y consulta el [diagnóstico por síntomas](troubleshooting.md) antes de repetirlo.
 
-## 10. Reto y conclusiones
+## 10. ¿Qué pasa si cambia el puerto?
 
-En una copia limpia de Terraform cambia una sola entrada. En Docker copia el ejemplo a `terraform.tfvars` y comprueba que el puerto 18090 está libre. En local cambia el título del ejemplo y úsalo como `terraform.tfvars`. Predice el resultado, ejecuta el ciclo de la sección 5 y registra la diferencia entre el primer plan y el que sigue a la creación. Omite la segunda copia del ejemplo. Termina con limpieza verificada. Como prueba negativa, intenta planificar con puerto 70000 o directorio `../otra` y explica por qué debe fallar antes de aplicar.
+Haz esta prueba con Nginx activo, antes de `destroy`. Si ya terminaste, vuelve a crear el servidor siguiendo la sección 5 o 6. Trabaja en una sola carpeta `lab` a la vez.
 
-La configuración permite revisar la intención. El plan explica el cambio propuesto y la observación independiente confirma su efecto. La evidencia de cierre reúne un estado vacío y la desaparición del recurso.
+El siguiente bloque elige la herramienta según la carpeta en la que estás. Si aparece el aviso, vuelve a la carpeta correcta y repite el bloque antes de seguir.
 
-Consulta las [referencias oficiales](references.md) y el [registro de pruebas](EXECUTION-LOG.md).
+```bash
+case "$PWD" in
+  "$RAIZ/terraform/lab") cli=terraform ;;
+  "$RAIZ/opentofu/lab") cli=tofu ;;
+  *) unset cli; echo "Revisa la carpeta antes de continuar" ;;
+esac
+```
+
+Guarda la URL y el ID actuales. Consulta también el ID de la imagen que usa el contenedor. Revisa el puerto del ejemplo y comprueba que esté libre con `ss`.
+
+```bash
+anterior=$("$cli" output -raw url)
+id_antes=$("$cli" output -raw container_id)
+docker inspect -f '{{.Image}}' "$id_antes"
+cat terraform.tfvars.example
+ss -ltn
+```
+
+El ejemplo propone 18090 para Terraform o 18091 para OpenTofu. Si el puerto está libre y no tienes un `terraform.tfvars` propio en la carpeta, copia el ejemplo y pide el plan.
+
+```bash
+cp -n terraform.tfvars.example terraform.tfvars
+"$cli" plan
+```
+
+Busca `external` y la marca `-/+`. ¿Qué recurso figura como reemplazo? Si solo cambia el contenedor del taller, aplica y confirma con `yes`. Compara los identificadores y prueba las dos direcciones.
+
+```bash
+"$cli" apply
+id_despues=$("$cli" output -raw container_id)
+url=$("$cli" output -raw url)
+echo "$id_antes -> $id_despues"
+docker inspect -f '{{.Image}}' "$id_despues"
+curl -fsS -o /dev/null -w '%{http_code}\n' "$url"
+curl --max-time 3 "$anterior"
+```
+
+La URL nueva debe devolver 200 y la anterior debe fallar. Vuelve a la sección de limpieza de tu herramienta. **Después de destruir**, guarda el ejemplo con otro nombre para que no se cargue en el próximo intento.
+
+```bash
+mv -n terraform.tfvars ensayo-puerto.tfvars
+```
+
+### Para discutir en clase
+
+En la [prueba de cambio de puerto](EXECUTION-LOG.md) se mantuvieron el nombre y la imagen, pero cambió el ID del contenedor. Esa es la diferencia entre modificar una línea de HCL y modificar un recurso en ejecución. Si alguien estuviera usando la página en ese momento, ¿qué pasaría con su conexión?
+
+En la ruta de archivos se puede hacer la misma comparación con el título. La ruta del HTML se conserva y el proveedor reemplaza el archivo. En ambos ejercicios conviene comparar las direcciones del plan con los ID que devuelve la herramienta.
+
+[Fuentes consultadas](references.md) · [Solución de problemas](troubleshooting.md)

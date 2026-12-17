@@ -1,20 +1,45 @@
-# Guion de ensayo · 67 minutos
+# Apuntes para la exposición
 
-Usa tus propias palabras. Antes de grabar, prueba micrófono, tamaño de fuente y captura de terminal. Cierra notificaciones y completa los accesos fuera de cámara. Ten abiertos la [guía](workshop-guide.md), el código y la [ejecución verificada](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365). Empieza la sesión temporal al llegar al minuto 7 y reserva el tramo final para trabajar fuera de ella. Si el contador es insuficiente, prepara una segunda sesión para OpenTofu o usa Ubuntu local.
+Tiempo estimado de 67 minutos. En Killercoda el contador arrancó en 60, así que la introducción se puede hacer con el repositorio abierto. La parte de Ubuntu va del minuto 7 al 56. Para el cierre basta con GitHub.
 
-Cada fila propone una pregunta que debes poder responder con lo que aparece en pantalla. La [hoja de comandos](commands.md) separa las rutas. Revisa cada plan antes de confirmar.
+[Guía](workshop-guide.md) · [Comandos](commands.md) · [Preguntas de repaso](defensa.md)
 
-| Minutos | Objetivo y pantalla | Comandos y explicación | Observación y enlace al tramo siguiente | Recuperación |
-|---|---|---|---|---|
-| 00–07 | Presentar el problema con el README y el esquema de la guía. | `cat README.md` en la copia local. Contrasta órdenes manuales y estado deseado. ¿Qué cambia entre dos instalaciones? | Señala los dos recorridos y justifica por qué hay que diagnosticar Linux. | Usa el Markdown local si GitHub no carga. |
-| 07–13 | Identificar Ubuntu, clonar y preparar las CLI. | Sección 3, desde `cat /etc/os-release` hasta `bash scripts/check-prerequisites.sh`. Explica arquitectura, SHA-256 y PATH. | Lee ambas versiones y el acceso al motor. Define RAIZ y RUTA y abre Terraform. | Si falla el motor selecciona `RUTA=local`. Si falta red usa el entorno previamente preparado. |
-| 13–21 | Localizar el proveedor y trazar dependencias. | `cd "$RAIZ/terraform/$RUTA"` y `cat versions.tf providers.tf main.tf`. Distingue dirección lógica e ID. | Sigue la referencia a la imagen o la ruta del HTML. Identifica qué parte se puede parametrizar. | Comprueba `pwd` y `ls -a`. |
-| 21–29 | Predecir entradas y salidas en el editor. | `cat variables.tf outputs.tf terraform.tfvars.example`. Compara predeterminados y ejemplo. Explica cuándo se conoce el ID. | Predice el puerto o título y escribe la predicción para contrastarla con el plan. | Si hay valores inesperados, verifica si existe `terraform.tfvars`. |
-| 29–37 | Demostrar la diferencia entre validar y planear. | `terraform fmt -recursive`, `terraform init`, `terraform validate`, `terraform plan`. Lee el bloqueo y los símbolos del plan. | Cuenta las altas y explica por qué todavía no hay recurso creado. | Revisa red y versión. Detente ante bajas inesperadas. |
-| 37–45 | Probar que el recurso existe. | `terraform apply`, `terraform output`, bloque de verificación con `curl` o `cat`, `terraform state list`, `terraform show`, `terraform plan`. | Compara predicción, resultado y plan sin cambios. En local realiza el reemplazo de la sección 5. | Revisa puerto o ruta con el output real. |
-| 45–49 | Cerrar el primer ciclo. | `terraform destroy` y `terraform state list`. Ejecuta la comprobación final de tu ruta. | Explica por qué persiste la imagen o el directorio padre. Pasa al segundo estado. | Si hay error inspecciona el estado antes de reintentar. |
-| 49–56 | Comparar OpenTofu en la segunda carpeta. | Sección 6 completa, desde `cd` y `tofu version` hasta `tofu destroy` y comprobación. Explica diferencias al ejecutar. | Muestra el segundo plan sin cambios y la limpieza. Pasa a los archivos que sí se comparten. | Verifica CLI y carpeta. Si necesitas más tiempo, extiende este tramo. |
-| 56–63 | Relacionar Git con CI desde un equipo de confianza. | `git status`, `git log --oneline`, `cat .github/workflows/iac-validation.yml`. Muestra el commit y sus cuatro jobs en Actions. | Identifica el primer paso que detectaría HCL mal formado y explica por qué no se despliega. | Si falta el run, muestra los validadores locales e identifica lo pendiente. |
-| 63–67 | Defender decisiones y cerrar con evidencia. | `git status --short`. Muestra la lista de evaluación, las pruebas de limpieza y dos preguntas de defensa. | Explica qué cambiarías en equipo y confirma los entregables. | Si faltan minutos, desarrolla el reto y analiza el error de validación. |
+## 00–07 · ¿Por qué aparecen dos recursos si solo hay una página?
 
-Reproduce el archivo final. Verifica duración real de al menos 60 minutos, voz inteligible, texto legible, ausencia de secretos y acceso del destinatario. No completes tiempo con esperas artificiales.
+Abrir el README y dibujar el recorrido de una petición desde Ubuntu hasta Nginx. Con `cat terraform/lab/main.tf` señalar la imagen y el contenedor. Dejar planteada la pregunta de qué pasaría al mover el puerto. Si GitHub tarda en cargar, usar la copia local.
+
+## 07–13 · Preparar Ubuntu
+
+Abrir Killercoda, mostrar `cat /etc/os-release` y seguir la instalación de la sección 3. En `docker version` buscar la parte del servidor. Explicar por qué la versión del cliente por sí sola no alcanza. Si el motor está inaccesible, seguir con `RUTA=local` y mostrar el HTML en disco.
+
+## 13–21 · Leer el código antes de ejecutarlo
+
+Entrar con `cd "$RAIZ/terraform/$RUTA"` y abrir `cat versions.tf providers.tf main.tf`. Seguir la referencia `docker_image.web.image_id` para explicar qué debe existir primero. Para la ruta local, ubicar dónde se forma el nombre del archivo. Si los archivos no coinciden, comprobar `pwd`.
+
+## 21–29 · Seguir el valor de una variable
+
+Mostrar `cat variables.tf outputs.tf terraform.tfvars.example`. Buscar dónde se declara el 18080, dónde se usa y dónde vuelve a aparecer como parte de una URL. Comparar con el 80 interno. Si aparece un valor distinto, buscar un `terraform.tfvars` activo. Con el ejemplo local se puede seguir el título hasta el HTML.
+
+## 29–37 · Leer el primer plan
+
+Ejecutar `terraform fmt -recursive`, `terraform init`, `terraform validate` y `terraform plan`. Buscar el proveedor descargado y contar los signos `+`. ¿Qué información falta hasta que Docker cree el contenedor? Ante un error de instalación, revisar la versión y el acceso al registro antes de continuar.
+
+## 37–45 · Comprobar la página
+
+Revisar `terraform apply` antes de confirmar. Con `terraform output` copiar la URL y hacer la petición con curl. Comparar `terraform state list` y `terraform show` con `docker ps`. Repetir `terraform plan` sin editar. Si curl falla, comprobar el puerto publicado. En la ruta local, abrir el archivo y cambiar el título.
+
+## 45–49 · Retirar el servidor
+
+Ejecutar `terraform destroy` y revisar `terraform state list`. Repetir la petición a la URL anterior. Explicar por qué esta vez se espera un error. Si hay respuesta, identificar el proceso con `ss -ltn`. Dejar claro qué pasó con la imagen antes de abrir la segunda carpeta.
+
+## 49–56 · Comparar con OpenTofu
+
+Seguir la sección 6 desde `tofu version` hasta `tofu destroy`. Mostrar la diferencia en los nombres, el puerto 18081 y el segundo estado. Si el ejecutable rechaza la versión, comprobar la carpeta y la CLI. Reservar tiempo para verificar la limpieza aunque se alargue este tramo.
+
+## 56–63 · Revisar un cambio en GitHub
+
+Abrir el historial de commits y [una ejecución de Actions](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365). Comparar con `git log --oneline` y `cat .github/workflows/iac-validation.yml`. Buscar las dos herramientas y las dos carpetas. Si falla la conexión, señalar en el YAML qué comprueba cada paso y por qué falta la prueba HTTP.
+
+## 63–67 · Volver a la pregunta inicial
+
+Abrir la [comparación de los ID](EXECUTION-LOG.md) y explicar el reemplazo del contenedor. ¿Qué dato habría pasado desapercibido al mirar solo el nombre? Cerrar con `git status --short` en el clon y explicar por qué el estado se queda fuera del repositorio. Si hay cambios, revisar `git diff` antes de incluir nada.

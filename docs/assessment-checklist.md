@@ -1,19 +1,17 @@
-# Lista de evaluación
+# Apuntes para la entrega
 
-| Requisito docente | Implementación propuesta | Evidencia personal pendiente | Estado |
-|---|---|---|---|
-| Taller Terraform y OpenTofu | [Guía](workshop-guide.md), secciones 5 y 6 | Mostrar planes, aplicación y limpieza, minutos 13–56 | Ciclo verificado con ambas CLI |
-| Linux, preferiblemente Killercoda | Ubuntu 24.04 y diagnóstico del motor | Mostrar distribución, CLI y ruta, minutos 7–13 | Verificado en Killercoda |
-| Markdown paso a paso con conceptos | [Documento principal](workshop-guide.md) | Revisar y explicar el recorrido elegido | Redactado |
-| Integración con otros temas | Git, GitHub, Actions y Docker cuando proceda | Mostrar historial y run, minutos 56–63 | Validación local y remota correcta, [ejecución verificada](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365) |
-| Video propio de al menos 60 minutos | [Ensayo de 67 minutos](instructor-runbook.md) | Grabar y comprobar audio, imagen y duración | Pendiente |
-| Entrega antes del viernes 18 de diciembre de 2026 | Preparar ambos archivos el jueves 17, hora colombiana | Verificar canal, permisos y acuse | Pendiente |
+El taller de Desarrollo de Software pide explicar Terraform y OpenTofu en Linux, relacionarlos con temas de clase y entregar el Markdown junto con una grabación de al menos una hora. La fecha indicada es antes del viernes 18 de diciembre de 2026.
 
-## Antes de enviar
+| Tema | Dónde se trabajó | Qué mostrar en el video |
+|---|---|---|
+| Linux | [Preparación del entorno](workshop-guide.md#3-preparación-en-linux) | Versión de Ubuntu y acceso a Docker, minutos 7 a 13 |
+| Terraform | [Primera configuración](../terraform/lab) | El plan, la respuesta de Nginx y la limpieza, minutos 13 a 49 |
+| OpenTofu | [Segunda configuración](../opentofu/lab) | Qué cambia entre las dos carpetas, minutos 49 a 56 |
+| Git y GitHub Actions | [Workflow](../.github/workflows/iac-validation.yml) | Un commit y sus cuatro validaciones, minutos 56 a 63 |
 
-- [ ] Explicar sin leer las [preguntas de defensa](defensa.md).
-- [ ] Ensayar desde una sesión nueva y verificar la limpieza.
-- [ ] Revisar que el Markdown, el repositorio y el video sean accesibles al docente.
-- [ ] Entregar personalmente y conservar confirmación.
+La [guía](workshop-guide.md) y las [pruebas de los dos servidores](EXECUTION-LOG.md) están en el repositorio. Los tiempos son los del [guion](instructor-runbook.md) y pueden cambiar durante la grabación.
 
-Las versiones, la matriz de CI y la distribución de minutos son decisiones del proyecto. La forma de aplicar la nota de recuperación corresponde al docente.
+- [ ] Ensayar sin leer las [preguntas de repaso](defensa.md).
+- [ ] Grabar el recorrido y revisar que la voz se entienda y la terminal se pueda leer.
+- [ ] Comprobar que el video dure al menos 60 minutos y que el profesor pueda abrirlo.
+- [ ] Entregar el Markdown y el video por el canal de la clase.

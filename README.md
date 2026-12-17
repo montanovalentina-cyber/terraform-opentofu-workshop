@@ -1,34 +1,36 @@
-# Infrastructure as Code with Terraform and OpenTofu: A Practical Linux Lab
+# Terraform y OpenTofu en Linux
 
-Taller académico de Desarrollo de Software, Universidad del Valle, sede Zarzal. Aprenderás a leer un plan, comprobar el recurso real, interpretar el estado y retirar lo creado. Git conserva la configuración y GitHub Actions comprueba su validez.
+Desarrollo de Software · Grupo DS2Z51 · Universidad del Valle, sede Zarzal
 
-**Empieza por la [guía paso a paso](docs/workshop-guide.md).** Para preparar la demostración usa el [guion de 67 minutos](docs/instructor-runbook.md), la [hoja de comandos](docs/commands.md) y las [preguntas de defensa](docs/defensa.md).
+¿Qué pasa si Nginx ya está funcionando y cambiamos el puerto en el archivo de configuración? En esta práctica montamos el mismo servidor con Terraform y con OpenTofu para comparar lo que anuncia cada plan con lo que termina pasando en Docker.
 
-## Inicio rápido
+**[Abrir el taller paso a paso](docs/workshop-guide.md)** · [Comandos](docs/commands.md) · [Resultados de las pruebas](docs/EXECUTION-LOG.md)
 
-En Ubuntu 24.04 con Bash, Git, curl, unzip, certificados, sha256sum y acceso a Internet, abre la carpeta del proyecto y revisa el instalador antes de ejecutarlo.
+## Para empezar
+
+Abre [Ubuntu 24.04 en Killercoda](https://killercoda.com/playgrounds/scenario/ubuntu). En la terminal necesitas Bash, Git, curl, unzip, sha256sum y conexión a internet. La sesión es temporal, así que conviene tener la guía abierta en otra pestaña.
 
 ```bash
-cat scripts/install-linux.sh
-bash scripts/install-linux.sh
-export PATH="$HOME/.local/taller-iac/bin:$PATH"
-bash scripts/check-prerequisites.sh
-bash scripts/validate-terraform.sh
-bash scripts/validate-opentofu.sh
+git clone https://github.com/montanovalentina-cyber/terraform-opentofu-workshop.git
+cd terraform-opentofu-workshop
 ```
 
-Estos comandos preparan y validan. Para crear y destruir el recurso sigue las secciones 3 a 6 de la guía. Killercoda es temporal. Guarda los fuentes y evidencias permitidas fuera de la sesión.
+Continúa en la sección 3 de la guía, donde se guarda la ruta del proyecto en `RAIZ`. Los scripts instalan Terraform 1.17.3 y OpenTofu 1.13.11 en la carpeta del usuario.
 
-| Ruta en terraform/ y opentofu/ | Verificación técnica |
+| Carpeta | Qué se puede comprobar |
 |---|---|
-| `local/` genera HTML con hashicorp/local 2.9.1 | Ciclo completo en Ubuntu 24.04.5 LTS ARM64 |
-| `lab/` ejecuta Nginx con kreuzwerker/docker 4.7.0 | Ciclo completo en Killercoda con Ubuntu x86_64 y Docker 29.1.3. Prueba adicional desde macOS ARM64 |
+| [terraform/lab](terraform/lab) | Nginx responde en `127.0.0.1:18080`. |
+| [opentofu/lab](opentofu/lab) | El segundo contenedor escucha en `127.0.0.1:18081` y tiene su propio estado. |
+| [terraform/local](terraform/local) y [opentofu/local](opentofu/local) | Si no hay acceso a Docker, se puede crear y modificar un archivo HTML en disco. |
 
-Las cuatro combinaciones pasaron en GitHub Actions. Consulta la [ejecución verificada](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365). Se probaron Terraform 1.17.3 y OpenTofu 1.13.11. Para ejecutar Nginx se requiere un motor accesible y puertos libres. Consulta el [registro](docs/EXECUTION-LOG.md) para distinguir las pruebas locales de las externas.
+## Qué cambió al mover el puerto
 
-## Mapa del repositorio
+En la prueba con Terraform, el plan mostró esta línea al pasar de 18080 a 18090.
 
-- `scripts/` contiene instalación, diagnóstico y validadores.
-- `.github/workflows/` contiene la [validación automática](.github/workflows/iac-validation.yml).
-- `docs/` incluye también [diagnóstico](docs/troubleshooting.md), [fuentes](docs/references.md) y [lista de evaluación](docs/assessment-checklist.md).
-- `evidence/` explica [qué capturar](evidence/README.md) durante la práctica.
+```text
+~ external = 18080 -> 18090 # forces replacement
+```
+
+Aunque solo cambió un número, Docker terminó con otro contenedor. El nombre siguió siendo `iac-terraform-web` y la imagen fue la misma. La pista para distinguirlos fue el ID. El [ejercicio de cambio de puerto](docs/workshop-guide.md#10-qué-pasa-si-cambia-el-puerto) permite repetir la prueba.
+
+Los dos servidores se probaron en Killercoda con Docker 29.1.3. El cambio de puerto se probó por separado con Docker Desktop. La [validación en GitHub Actions](.github/workflows/iac-validation.yml) revisa formato y configuración. Para saber si Nginx responde hay que hacer la petición desde Linux.
