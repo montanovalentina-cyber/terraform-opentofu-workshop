@@ -31,6 +31,8 @@ HCL + estado + lectura del proveedor → plan → revisión humana → apply
 
 Se necesita Bash, acceso HTTPS a GitHub y a los registros, y un entorno desechable. Abre [Ubuntu 24.04 en Killercoda](https://killercoda.com/playgrounds/scenario/ubuntu) y accede con tu cuenta fuera de cámara. También sirve Ubuntu local. Las sesiones temporales pueden caducar. Conserva los fuentes fuera de la sesión y revisa el tiempo disponible antes de comenzar.
 
+En el escenario probado se observaron Ubuntu 24.04.5 LTS x86_64, Docker 29.1.3 y un contador inicial de 60 minutos. Para una demostración de 67 minutos, presenta el contexto antes de iniciar el escenario y termina en GitHub después de limpiar los recursos.
+
 Identifica la distribución, arquitectura y usuario. Comprueba las utilidades necesarias.
 
 ```bash

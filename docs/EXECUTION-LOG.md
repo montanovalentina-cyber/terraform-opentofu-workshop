@@ -4,8 +4,9 @@
 
 - [x] Espacio inicial sin commits. Git 2.54.0. Repositorio independiente con identidad genérica del taller.
 - [x] Nombre público acordado, `montanovalentina-cyber/terraform-opentofu-workshop`. Perfil público localizado. La sesión inicial correspondía a otra cuenta.
-- [x] Escenario Ubuntu 24.04 localizado en Killercoda. La interfaz pidió iniciar sesión antes de mostrar la terminal.
-- [ ] Probar en Killercoda el clon, `docker version`, `docker info`, la vista previa, curl y ambos ciclos desde una sesión nueva. El acceso a Docker en ese escenario sigue sin confirmar.
+- [x] Escenario Ubuntu 24.04 localizado en Killercoda. Acceso comprobado en sesión privada. La interfaz mostró 60 minutos disponibles.
+- [x] En Killercoda, `grep PRETTY_NAME /etc/os-release` mostró Ubuntu 24.04.5 LTS y `uname -m` devolvió `x86_64`. Con `docker version --format 'cliente {{.Client.Version}} servidor {{.Server.Version}}'` se obtuvo `cliente 29.1.3 servidor 29.1.3`. La consulta `docker info --format '{{.OSType}} {{.ServerVersion}}'` devolvió `linux 29.1.3`. curl 8.5.0, git y unzip disponibles. `ss -ltn` sin escuchas en 18080 y 18081. Ruta elegida para la sesión, Docker.
+- [ ] Clonar desde GitHub y comprobar el servicio y la limpieza en Killercoda.
 - [x] Ubuntu 24.04.5 LTS aarch64 aislado, sin acceso al motor. `scripts/check-prerequisites.sh` detectó Git 2.43.0, curl 8.5.0 y recomendó local. ZIP de ambas CLI verificados con SHA-256.
 - [x] Docker Desktop local con motor Linux. `docker version --format '{{.Server.Version}}'` devolvió `29.10.1` y `docker info --format '{{.OSType}}'` devolvió `linux`.
 
@@ -28,6 +29,7 @@ La imagen `nginx:1.30-alpine` permanece en caché. Tras mover el bloqueo de Linu
 - [x] Segunda copia limpia en Ubuntu. Se probaron los bloques de instalación y ciclo local de la guía con confirmaciones por entrada estándar. El primer ensayo del validador omitió volver a la raíz. Al ejecutarlo desde la raíz, como indica la guía, las cuatro configuraciones pasaron.
 - [x] Pruebas negativas con `plan -var=directory=../otra` en local y `plan -var=host_port=70000` en lab. Ambas CLI rechazaron ambas entradas.
 - [x] `actionlint` 1.7.12 sin diagnósticos y ambos scripts de validación ejecutados en Linux. El workflow solo lee contenido.
+- [x] Ensayo desde un clon local del commit `bfdf3ae` en Ubuntu ARM64. Ambos ciclos de archivos y los cuatro validadores pasaron. El árbol quedó limpio.
 - [x] Guía, comandos, guion, referencias, evaluación y defensa preparados.
 - [ ] Autenticación de la cuenta autorizada, publicación y verificación de los cuatro resultados en GitHub Actions.
 - [ ] Ensayo personal, grabación y entrega académica.
