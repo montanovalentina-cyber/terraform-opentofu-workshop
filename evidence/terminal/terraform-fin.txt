@@ -1,0 +1,17 @@
+$ docker inspect -f '{{.Id}} {{.Image}}' 277e405bda86e42c2e678540126c2fb8611ae28736cdc82047f53a315bb29726
+277e405bda86e42c2e678540126c2fb8611ae28736cdc82047f53a315bb29726 sha256:894d1b515cd29c713d845c034598e9140fb19061e8423e60930c3726b6deebfe
+$ curl -fsS -w 'HTTP %{http_code}\n' http://127.0.0.1:18090 | grep -E 'title|HTTP'
+<title>Welcome to nginx!</title>
+HTTP 200
+$ curl --max-time 3 -sS http://127.0.0.1:18080 2>&1
+curl: (7) Failed to connect to 127.0.0.1 port 18080 after 0 ms: Couldn't connect to server
+$ terraform plan -no-color | grep 'No changes'
+No changes. Your infrastructure matches the configuration.
+$ terraform destroy -auto-approve -no-color | grep 'Destroy complete'
+Destroy complete! Resources: 2 destroyed.
+$ terraform state list
+$ docker ps -a --filter name=iac- --format '{{.Names}}'
+$ curl --max-time 3 -sS http://127.0.0.1:18090 2>&1
+curl: (7) Failed to connect to 127.0.0.1 port 18090 after 0 ms: Couldn't connect to server
+$ docker image ls nginx:1.30-alpine --format '{{.ID}} {{.Tag}}'
+894d1b515cd2 1.30-alpine

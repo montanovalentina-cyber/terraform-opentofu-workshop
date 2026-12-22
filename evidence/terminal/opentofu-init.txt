@@ -1,0 +1,25 @@
+$ ls -A
+.terraform
+.terraform.lock.hcl
+main.tf
+outputs.tf
+providers.tf
+terraform.tfvars.example
+variables.tf
+versions.tf
+$ tofu version
+OpenTofu v1.13.11
+on darwin_arm64
++ provider registry.opentofu.org/kreuzwerker/docker v4.7.0
+$ tofu init -no-color -lockfile=readonly | sed -n '1,8p'
+
+Initializing the backend...
+
+Initializing provider plugins...
+- Reusing previous version of kreuzwerker/docker from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+
+OpenTofu has been successfully initialized!
+$ tofu fmt -check
+$ tofu validate -no-color
+Success! The configuration is valid.

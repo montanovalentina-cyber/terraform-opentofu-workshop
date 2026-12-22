@@ -1,0 +1,13 @@
+$ cp -n terraform.tfvars.example terraform.tfvars
+$ cat terraform.tfvars
+host_port = 18090
+$ terraform plan -no-color | grep -E 'must be replaced|forces replacement|Plan:'
+  # docker_container.web must be replaced
+          ~ external = 18080 -> 18090 # forces replacement
+Plan: 1 to add, 0 to change, 1 to destroy.
+$ terraform apply -no-color -auto-approve | grep 'Apply complete'
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+$ terraform output
+container_id = "277e405bda86e42c2e678540126c2fb8611ae28736cdc82047f53a315bb29726"
+container_name = "iac-terraform-web"
+url = "http://127.0.0.1:18090"

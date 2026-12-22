@@ -1,0 +1,17 @@
+$ docker inspect -f '{{.Id}} {{.Image}}' c10ff7b7f0d31c5cabb81a9ccad805bcdc35299ce24ccacebff75ea7e1070fc3
+c10ff7b7f0d31c5cabb81a9ccad805bcdc35299ce24ccacebff75ea7e1070fc3 sha256:894d1b515cd29c713d845c034598e9140fb19061e8423e60930c3726b6deebfe
+$ curl -fsS -w 'HTTP %{http_code}\n' http://127.0.0.1:18091 | grep -E 'title|HTTP'
+<title>Welcome to nginx!</title>
+HTTP 200
+$ curl --max-time 3 -sS http://127.0.0.1:18081 2>&1
+curl: (7) Failed to connect to 127.0.0.1 port 18081 after 0 ms: Couldn't connect to server
+$ tofu plan -no-color | grep 'No changes'
+No changes. Your infrastructure matches the configuration.
+$ tofu destroy -auto-approve -no-color | grep 'Destroy complete'
+Destroy complete! Resources: 2 destroyed.
+$ tofu state list
+$ docker ps -a --filter name=iac- --format '{{.Names}}'
+$ curl --max-time 3 -sS http://127.0.0.1:18091 2>&1
+curl: (7) Failed to connect to 127.0.0.1 port 18091 after 0 ms: Couldn't connect to server
+$ docker image ls nginx:1.30-alpine --format '{{.ID}} {{.Tag}}'
+894d1b515cd2 1.30-alpine

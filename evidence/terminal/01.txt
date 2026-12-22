@@ -1,0 +1,19 @@
+$ grep '^PRETTY_NAME=' /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+$ uname -m
+aarch64
+$ terraform version
+Terraform v1.17.3
+on linux_arm64
+
+$ tofu version
+OpenTofu v1.13.11
+on linux_arm64
+$ ls -1 terraform opentofu
+opentofu:
+lab
+local
+
+terraform:
+lab
+local

@@ -1,0 +1,21 @@
+$ terraform validate -no-color
+Success! The configuration is valid.
+
+$ terraform plan -no-color | grep 'Plan:'
+Plan: 1 to add, 0 to change, 0 to destroy.
+$ terraform apply -no-color -auto-approve | grep 'Apply complete'
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+$ cat generated/sitio/index.html
+<!doctype html><html lang='es'><meta charset='utf-8'><title>Mi primer recurso</title><h1>Mi primer recurso</h1></html>
+$ cp -n terraform.tfvars.example terraform.tfvars
+$ cat terraform.tfvars
+title = "Segunda versión"
+$ terraform plan -no-color | grep 'Plan:'
+Plan: 1 to add, 0 to change, 1 to destroy.
+$ terraform apply -no-color -auto-approve | grep 'Apply complete'
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+$ cat generated/sitio/index.html
+<!doctype html><html lang='es'><meta charset='utf-8'><title>Segunda versión</title><h1>Segunda versión</h1></html>
+$ terraform destroy -no-color -auto-approve | grep 'Destroy complete'
+Destroy complete! Resources: 1 destroyed.
+$ terraform state list

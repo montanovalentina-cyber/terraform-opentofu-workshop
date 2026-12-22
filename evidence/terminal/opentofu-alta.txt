@@ -1,0 +1,17 @@
+$ tofu plan -no-color -var=host_port=70000 2>&1 | grep -E 'Error:|Elige un puerto'
+Error: Invalid value for variable
+Elige un puerto entero entre 1024 y 65535.
+$ tofu plan -no-color | grep -E 'will be created|external +|Plan:'
+  # docker_container.web will be created
+          + external = 18081
+  # docker_image.web will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+$ tofu apply -auto-approve -no-color | grep 'Apply complete'
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+$ tofu output
+container_id = "38ca48c3721f33ba3dd5436070a4bbc97e808e6bbb5839101705b3f85bbec193"
+container_name = "iac-opentofu-web"
+url = "http://127.0.0.1:18081"
+$ tofu state list
+docker_container.web
+docker_image.web

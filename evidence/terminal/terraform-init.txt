@@ -1,0 +1,26 @@
+$ ls -A
+.terraform
+.terraform.lock.hcl
+main.tf
+outputs.tf
+providers.tf
+terraform.tfvars.example
+variables.tf
+versions.tf
+$ terraform version
+Terraform v1.17.3
+on darwin_arm64
++ provider registry.terraform.io/kreuzwerker/docker v4.7.0
+
+$ terraform init -no-color -lockfile=readonly | sed -n '1,8p'
+Initializing the backend...
+
+Initializing provider plugins...
+- Reusing version 4.7.0 of kreuzwerker/docker from the dependency lock file
+- Using previously-installed kreuzwerker/docker v4.7.0
+
+Terraform has been successfully initialized!
+
+$ terraform fmt -check
+$ terraform validate -no-color
+Success! The configuration is valid.

@@ -1,0 +1,19 @@
+$ terraform apply -auto-approve -no-color | grep 'Apply complete'
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+$ terraform output
+file_id = "f0b8fc8649e495cd6a20e9b0ce82d1f7d3892083"
+path = "./generated/sitio/index.html"
+$ echo 'Cambio manual' > generated/sitio/index.html
+$ terraform plan -no-color | grep -E 'changed outside|Plan:'
+Note: Objects have changed outside of Terraform
+Plan: 1 to add, 0 to change, 0 to destroy.
+$ terraform apply -auto-approve -no-color | grep 'Apply complete'
+Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+$ terraform output
+file_id = "f0b8fc8649e495cd6a20e9b0ce82d1f7d3892083"
+path = "./generated/sitio/index.html"
+$ terraform plan -no-color | grep 'No changes'
+No changes. Your infrastructure matches the configuration.
+$ terraform destroy -auto-approve -no-color | grep 'Destroy complete'
+Destroy complete! Resources: 1 destroyed.
+$ terraform state list

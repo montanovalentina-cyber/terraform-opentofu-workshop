@@ -1,0 +1,12 @@
+$ docker ps --filter name=iac- --format '{{.ID}} {{.Names}} {{.Ports}}'
+b7173eed6cab iac-terraform-web 127.0.0.1:18080->80/tcp
+$ curl -fsS -w 'HTTP %{http_code}\n' http://127.0.0.1:18080 | grep -E 'title|HTTP'
+<title>Welcome to nginx!</title>
+HTTP 200
+$ terraform state show -no-color docker_container.web | grep -E '^ +id +|external +|internal +|^ +name +'
+    id                                          = "b7173eed6cab899a1ab0c6e9765f983f88638f06e4424c1b63d2ebdee489865d"
+    name                                        = "iac-terraform-web"
+        external = 18080
+        internal = 80
+$ terraform plan -no-color | grep 'No changes'
+No changes. Your infrastructure matches the configuration.

@@ -1,0 +1,13 @@
+$ cp -n terraform.tfvars.example terraform.tfvars
+$ cat terraform.tfvars
+host_port = 18091
+$ tofu plan -no-color | grep -E 'must be replaced|forces replacement|Plan:'
+  # docker_container.web must be replaced
+          ~ external = 18081 -> 18091 # forces replacement
+Plan: 1 to add, 0 to change, 1 to destroy.
+$ tofu apply -no-color -auto-approve | grep 'Apply complete'
+Apply complete! Resources: 1 added, 0 changed, 1 destroyed.
+$ tofu output
+container_id = "c10ff7b7f0d31c5cabb81a9ccad805bcdc35299ce24ccacebff75ea7e1070fc3"
+container_name = "iac-opentofu-web"
+url = "http://127.0.0.1:18091"

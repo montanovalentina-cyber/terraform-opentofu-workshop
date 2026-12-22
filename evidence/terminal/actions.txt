@@ -1,0 +1,7 @@
+$ gh run view 51174630287 -R montanovalentina-cyber/terraform-opentofu-workshop --json headSha,conclusion,jobs --jq ".headSha,.conclusion,.jobs[]|if type==\"object\" then [.name,.conclusion] else . end"
+3d5b9f4b1f8f6eb9c7c153ddb41a58eb6725607f
+success
+["opentofu (local)","success"]
+["terraform (local)","success"]
+["terraform (lab)","success"]
+["opentofu (lab)","success"]

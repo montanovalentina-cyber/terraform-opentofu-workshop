@@ -1,0 +1,12 @@
+$ docker ps --filter name=iac- --format '{{.ID}} {{.Names}} {{.Ports}}'
+38ca48c3721f iac-opentofu-web 127.0.0.1:18081->80/tcp
+$ curl -fsS -w 'HTTP %{http_code}\n' http://127.0.0.1:18081 | grep -E 'title|HTTP'
+<title>Welcome to nginx!</title>
+HTTP 200
+$ tofu state show -no-color docker_container.web | grep -E '^ +id +|external +|internal +|^ +name +'
+    id                                          = "38ca48c3721f33ba3dd5436070a4bbc97e808e6bbb5839101705b3f85bbec193"
+    name                                        = "iac-opentofu-web"
+        external = 18081
+        internal = 80
+$ tofu plan -no-color | grep 'No changes'
+No changes. Your infrastructure matches the configuration.

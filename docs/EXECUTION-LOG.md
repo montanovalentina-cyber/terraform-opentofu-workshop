@@ -57,3 +57,18 @@ En Ubuntu 24.04.5 ARM64 se probaron las carpetas `local` desde un clon limpio. A
 - Al pasar de Linux a macOS, Terraform rechazó la suma de verificación del proveedor en caché. Se repitió `init` y se revisaron las sumas con `providers lock -platform=linux_amd64 -platform=linux_arm64 -platform=darwin_arm64` usando la CLI de cada carpeta. Después se repitió el despliegue.
 
 También se probaron dos entradas inválidas. Las dos herramientas rechazaron `host_port=70000` y `directory=../otra` al planear. En [GitHub Actions](https://github.com/montanovalentina-cyber/terraform-opentofu-workshop/actions/runs/49971844365) pasaron las cuatro combinaciones de herramienta y carpeta. Estas comprobaciones de CI no levantan servidores.
+
+## Reproducción en copias aisladas de 3d5b9f4
+
+Esta serie corresponde a otra ejecución. Los identificadores de la sección de Killercoda y los de esta tabla pertenecen a instancias distintas. Se utilizaron los mismos archivos de configuración y los bloqueos versionados.
+
+| CLI en macOS ARM64 con Docker Desktop | Contenedor inicial | Reemplazo | Respuesta |
+|---|---|---|---|
+| Terraform | `b7173eed6cab` en 18080 | `277e405bda86` en 18090 | 200 en la URL nueva, conexión rechazada en la anterior |
+| OpenTofu | `38ca48c3721f` en 18081 | `c10ff7b7f0d3` en 18091 | 200 en la URL nueva, conexión rechazada en la anterior |
+
+En ambas configuraciones se comprobó la igualdad del ID de imagen antes y después, el cambio de ID del contenedor, la ausencia de cambios en el plan siguiente y el estado vacío al terminar. La imagen en caché conservó el prefijo `894d1b515cd2`. Los [registros de terminal](../evidence/README.md) muestran la salida seleccionada y los comandos empleados.
+
+En una comprobación adicional de Terraform, la ruta inexistente devolvió 404 y la raíz devolvió 200. La lectura de `terraform show -json` identificó el formato 1.0 y dos recursos. Con el archivo activo, `-var=host_port=18092` produjo un plan hacia 18092. Al retirar el argumento se volvió a proponer 18090. Ninguno de estos dos planes se aplicó. Se retiraron los dos recursos de la comprobación.
+
+En Ubuntu 24.04.5 ARM64 se creó y modificó el HTML con las dos herramientas. Después de la edición manual, Terraform detectó una modificación externa y propuso una creación. La recuperación devolvió el mismo ID de contenido inicial, `f0b8fc8649e495cd6a20e9b0ce82d1f7d3892083`. El siguiente plan quedó sin cambios y el archivo se retiró.

@@ -1,0 +1,17 @@
+$ terraform plan -no-color -var=host_port=70000 2>&1 | grep -E 'Error:|Elige un puerto'
+Error: Invalid value for variable
+Elige un puerto entero entre 1024 y 65535.
+$ terraform plan -no-color | grep -E 'will be created|external +|Plan:'
+  # docker_container.web will be created
+          + external = 18080
+  # docker_image.web will be created
+Plan: 2 to add, 0 to change, 0 to destroy.
+$ terraform apply -auto-approve -no-color | grep 'Apply complete'
+Apply complete! Resources: 2 added, 0 changed, 0 destroyed.
+$ terraform output
+container_id = "b7173eed6cab899a1ab0c6e9765f983f88638f06e4424c1b63d2ebdee489865d"
+container_name = "iac-terraform-web"
+url = "http://127.0.0.1:18080"
+$ terraform state list
+docker_container.web
+docker_image.web
