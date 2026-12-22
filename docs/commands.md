@@ -1,4 +1,4 @@
-# Hoja de comandos para el ensayo
+# Comandos para Docker y archivos locales
 
 Sigue la [guía](workshop-guide.md) para instalación, interpretación de resultados y selección de ruta. Ejecuta cada línea por separado. Revisa cada plan y responde `yes` solo si reconoces todos los cambios.
 
@@ -111,7 +111,7 @@ Solo archivo
 ```bash
 test ! -e "$archivo" && echo "Archivo eliminado"
 rmdir generated/sitio generated
-mv -n terraform.tfvars ensayo.tfvars
+mv -n terraform.tfvars valores-locales.tfvars
 ```
 
 ## OpenTofu
@@ -199,7 +199,7 @@ Solo archivo
 ```bash
 test ! -e "$archivo" && echo "Archivo eliminado"
 rmdir generated/sitio generated
-mv -n terraform.tfvars ensayo.tfvars
+mv -n terraform.tfvars valores-locales.tfvars
 ```
 
 ## Revisión desde el clon

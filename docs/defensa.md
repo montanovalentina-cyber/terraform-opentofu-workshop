@@ -1,6 +1,4 @@
-# Preguntas para la sustentación
-
-Responde primero sin leer y señala un archivo o una observación que respalde tu explicación.
+# Preguntas técnicas sobre el despliegue
 
 1. **¿Qué es IaC?** Describir recursos en archivos que una herramienta interpreta para gestionarlos.
 2. **¿Qué gana un equipo?** Puede comparar cambios, revisar propuestas y reproducir un entorno sin depender de la memoria de quien lo configuró.
